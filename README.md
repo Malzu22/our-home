@@ -8,7 +8,9 @@ A shared home organizer for two phones: calendar, reminders that ring like an al
 
 ---
 
-## 1. Set up Firebase (once, about 10 minutes, free)
+## 1. Firebase (done: project `our-home-9db9d`, config is in `src/firebase-config.js`)
+
+Kept for reference if you ever need to set it up again:
 
 1. Go to https://console.firebase.google.com and tap **Create a project**. Name it `our-home`. You can turn Google Analytics off.
 2. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
