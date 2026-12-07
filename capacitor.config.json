@@ -1,0 +1,6 @@
+{
+  "appId": "com.alzubaidi.ourhome",
+  "appName": "Our Home",
+  "webDir": "www",
+  "android": { "backgroundColor": "#F2F2F7" }
+}

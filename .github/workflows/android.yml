@@ -1,0 +1,58 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install
+        run: npm ci
+
+      - name: Bake in Firebase config (optional secret FIREBASE_CONFIG_JSON)
+        env:
+          FB: ${{ secrets.FIREBASE_CONFIG_JSON }}
+        run: |
+          if [ -n "$FB" ]; then echo "export const FIREBASE_CONFIG = $FB;" > src/firebase-config.js; fi
+
+      - name: Build web app and copy into Android
+        run: npm run build && npx cap sync android
+
+      - name: Build signed APK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../OurHome.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OurHome-apk
+          path: OurHome.apk
+
+      - name: Publish as a release (download it on your phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Our Home 1.0.${{ github.run_number }}
+          files: OurHome.apk
+          body: Download OurHome.apk on your Android phone and open it to install or update.
